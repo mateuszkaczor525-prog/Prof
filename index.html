@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Fantasy RPG</title>
+  <style>
+    body {
+      font-family: "Trebuchet MS", sans-serif;
+      margin: 0;
+      background: url('https://i.ibb.co/xgB7W1F/fantasy-bg.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      background: rgba(0,0,0,0.7);
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    #game {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: rgba(0,0,0,0.75);
+      border-radius: 12px;
+    }
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      background: #d35400;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #e67e22;
+    }
+    .stats, .section {
+      margin: 10px 0;
+      padding: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+    }
+    .bar {
+      background: #444;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 18px;
+      margin: 5px 0;
+    }
+    .fill {
+      height: 100%;
+      transition: width 0.4s;
+    }
+    .hp { background: #e74c3c; }
+    .exp { background: #3498db; }
+    .enemy, .player {
+      text-align: center;
+      margin: 15px 0;
+    }
+    .enemy img, .player img {
+      width: 120px;
+      height: auto;
+    }
+    #log {
+      margin-top: 15px;
+      padding: 10px;
+      min-height: 60px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>⚔️ Fantasy RPG</header>
+  <div id="game">
+    <!-- Tworzenie postaci -->
+    <div id="createChar">
+      <h2>Stwórz bohatera</h2>
+      <input type="text" id="charName" placeholder="Imię bohatera">
+      <button onclick="createCharacter()">Rozpocznij przygodę</button>
+    </div>
+
+    <!-- Menu główne -->
+    <div id="mainMenu" style="display:none;">
+      <h2 id="playerName"></h2>
+      <div class="player">
+        <img src="https://i.ibb.co/rdh2npK/hero.png" alt="hero">
+      </div>
+      <div class="stats">
+        <p>Poziom: <span id="lvl"></span> | Złoto: <span id="gold"></span></p>
+        <p>Siła: <span id="str"></span> | Zręczność: <span id="dex"></span> | Inteligencja: <span id="int"></span></p>
+        <div class="bar"><div id="hpBar" class="fill hp"></div></div>
+        <p>HP: <span id="hp"></span>/<span id="maxHp"></span></p>
+        <div class="bar"><div id="expBar" class="fill exp"></div></div>
+        <p>Exp: <span id="exp"></span>/<span id="expToLvl"></span></p>
+      </div>
+      <button onclick="questMenu()">🗺️ Misje</button>
+      <button onclick="shopMenu()">🛒 Sklep</button>
+      <button onclick="fightMenu()">⚔️ Arena</button>
+      <button onclick="trainMenu()">💪 Trening</button>
+    </div>
+
+    <div id="log"></div>
+  </div>
+
+  <script>
+    let player = {
+      name: "",
+      lvl: 1,
+      exp: 0,
+      expToLvl: 40,
+      gold: 100,
+      str: 5,
+      dex: 5,
+      int: 5,
+      hp: 40,
+      maxHp: 40
+    };
+
+    function saveGame() {
+      localStorage.setItem("fantasyRPG", JSON.stringify(player));
+    }
+
+    function loadGame() {
+      let data = localStorage.getItem("fantasyRPG");
+      if(data) {
+        player = JSON.parse(data);
+        showMenu();
+      }
+    }
+
+    function createCharacter() {
+      let name = document.getElementById("charName").value;
+      if(name.trim() === "") { alert("Podaj imię!"); return; }
+      player.name = name;
+      saveGame();
+      showMenu();
+    }
+
+    function showMenu() {
+      document.getElementById("createChar").style.display = "none";
+      document.getElementById("mainMenu").style.display = "block";
+      document.getElementById("playerName").innerText = player.name;
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById("lvl").innerText = player.lvl;
+      document.getElementById("gold").innerText = player.gold;
+      document.getElementById("str").innerText = player.str;
+      document.getElementById("dex").innerText = player.dex;
+      document.getElementById("int").innerText = player.int;
+      document.getElementById("hp").innerText = player.hp;
+      document.getElementById("maxHp").innerText = player.maxHp;
+      document.getElementById("exp").innerText = player.exp;
+      document.getElementById("expToLvl").innerText = player.expToLvl;
+
+      document.getElementById("hpBar").style.width = (player.hp/player.maxHp*100)+"%";
+      document.getElementById("expBar").style.width = (player.exp/player.expToLvl*100)+"%";
+      saveGame();
+    }
+
+    function log(msg) {
+      document.getElementById("log").innerHTML = msg;
+    }
+
+    // --- Misje ---
+    function questMenu() {
+      log(`
+        <h3>Wybierz misję</h3>
+        <button onclick="quest(15,20)">Las Goblinów (15 exp, 20 złota)</button>
+        <button onclick="quest(30,40)">Kryjówka Orków (30 exp, 40 złota)</button>
+        <button onclick="quest(50,70)">Jaskinia Smoka (50 exp, 70 złota)</button>
+      `);
+    }
+    function quest(exp, gold) {
+      player.exp += exp;
+      player.gold += gold;
+      if(player.exp >= player.expToLvl) {
+        player.lvl++;
+        player.exp = 0;
+        player.expToLvl += 30;
+        player.maxHp += 10;
+        player.hp = player.maxHp;
+        log("🎉 Awans na poziom " + player.lvl + "! Zdobyłeś nowe siły.");
+      } else {
+        log("Misja zakończona! Zdobywasz "+exp+" exp i "+gold+" złota.");
+      }
+      updateStats();
+    }
+
+    // --- Sklep ---
+    function shopMenu() {
+      log(`
+        <h3>Sklep</h3>
+        <button onclick="buy('sword')">🗡️ Miecz (+5 siły, 60 złota)</button>
+        <button onclick="buy('armor')">🛡️ Zbroja (+15 HP, 60 złota)</button>
+        <button onclick="buy('potion')">🧪 Mikstura (+25 HP, 40 złota)</button>
+      `);
+    }
+    function buy(item) {
+      if(item === "sword" && player.gold >= 60) {
+        player.gold -= 60; player.str += 5; log("Kupiłeś miecz! Siła +5.");
+      } else if(item === "armor" && player.gold >= 60) {
+        player.gold -= 60; player.maxHp += 15; player.hp += 15; log("Kupiłeś zbroję! HP +15.");
+      } else if(item === "potion" && player.gold >= 40) {
+        player.gold -= 40; player.hp = Math.min(player.hp+25, player.maxHp); log("Wypiłeś miksturę! HP +25.");
+      } else {
+        log("Za mało złota!");
+      }
+      updateStats();
+    }
+
+    // --- Trening ---
+    function trainMenu() {
+      log(`
+        <h3>Trening</h3>
+        <button onclick="train('str')">Siła (+2, koszt 30 złota)</button>
+        <button onclick="train('dex')">Zręczność (+2, koszt 30 złota)</button>
+        <button onclick="train('int')">Inteligencja (+2, koszt 30 złota)</button>
+      `);
+    }
+    function train(stat) {
+      if(player.gold < 30) { log("Nie masz złota na trening!"); return; }
+      player.gold -= 30; player[stat] += 2;
+      log("Trening zakończony! Twoja "+stat+" wzrosła o 2.");
+      updateStats();
+    }
+
+    // --- Arena (walka) ---
+    function fightMenu() {
+      let enemies = [
+        {name:"Goblin", hp:25, atk:5, img:"https://i.ibb.co/MC0rPQN/goblin.png"},
+        {name:"Ork", hp:50, atk:8, img:"https://i.ibb.co/T8LwzWr/orc.png"},
+        {name:"Smok", hp:100, atk:15, img:"https://i.ibb.co/Fh9Yy1K/dragon.png"}
+      ];
+      let enemy = enemies[Math.floor(Math.random()*enemies.length)];
+      startFight(enemy);
+    }
+
+    function startFight(enemy) {
+      let enemyHP = enemy.hp;
+      let playerHP = player.hp;
+
+      function render() {
+        log(`
+          <h3>Walka: ${enemy.name}</h3>
+          <div class="enemy"><img src="${enemy.img}"><p>HP: ${enemyHP}/${enemy.hp}</p></div>
+          <div class="player"><img src="https://i.ibb.co/rdh2npK/hero.png"><p>HP: ${playerHP}/${player.maxHp}</p></div>
+          <button onclick="fightTurn()">⚔️ Atakuj</button>
+        `);
+      }
+
+      window.fightTurn = function() {
+        enemyHP -= player.str;
+        if(enemyHP <= 0) {
+          player.gold += 50; player.exp += 30;
+          log("🏆 Pokonałeś "+enemy.name+"! Zdobywasz 50 złota i 30 exp.");
+          updateStats(); return;
+        }
+        playerHP -= enemy.atk;
+        if(playerHP <= 0) {
+          log("❌ Przegrałeś walkę... Odzyskujesz połowę HP.");
+          player.hp = Math.floor(player.maxHp/2);
+          updateStats(); return;
+        }
+        player.hp = playerHP;
+        updateStats();
+        render();
+      };
+      render();
+    }
+
+    loadGame();
+  </script>
+</body>
+</html>
